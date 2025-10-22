@@ -1,0 +1,18 @@
+# Ignore Node
+/node_modules
+/client/node_modules
+/server/node_modules
+.env
+.env.local
+/client/.env
+
+# Ignore Vue Build
+/client/dist
+.DS_Store
+
+# Ignore Logs y other temporal files
+/server/logs
+
+# Ignore Docker folders
+/db_data
+

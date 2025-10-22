@@ -1,0 +1,55 @@
+services:
+  # 1. Services of the MySQL database
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      # Variables of the root env file
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # Data persistence so that data is not lost when the container is stopped
+      - db_data:/var/lib/mysql
+    ports:
+      # Show the default port of MySQL to the local machine
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      # Verify that the service MySQL is available
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 5
+
+  # 2. Services of Backend (Express.js)
+  api:
+    build:
+      # Use the Dockerfile created in the /server folder
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: express_api
+    restart: always
+    ports:
+      # Show the port of the backend
+      - "5000:5000"
+    volumes:
+      # Make the code to that the changes do without rebuild the image
+      - ./server:/usr/src/app
+    environment:
+      # Express variables to connect the database
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_ROOT_USER: ${DB_ROOT_USER}
+    depends_on:
+      # Verify that the database initialize before that the API
+      db:
+        condition: service_healthy
+
+# Define the volume to the MySQL data persistence
+volumes:
+  db_data:
